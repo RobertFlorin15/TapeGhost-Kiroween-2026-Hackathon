@@ -423,6 +423,8 @@ export default function App() {
         <WaveformDisplay
           samples={displaySamples}
           totalBits={totalBits}
+          startBit={selStartBit}
+          endBit={selEndBit}
           onRegionChange={onWaveformRegionChange}
         />
       </section>

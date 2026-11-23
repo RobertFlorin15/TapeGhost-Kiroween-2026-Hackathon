@@ -342,7 +342,7 @@ Property-based tests use fast-check with a fixed `const SEED = 42` seed and `num
   - Verify: `npm run build` exits 0; manual check: import WAV, decode, verify status; trigger CRC error, verify alert role fires
   - _Requirements: Req 10.1–10.7, Req 8.6, Req 8.7, Req 12.1–12.8_
 
-- [ ] 21. Implement waveform and bit inspector (`src/components/WaveformDisplay.tsx`, `src/components/BitInspector.tsx`)
+- [x] 21. Implement waveform and bit inspector (`src/components/WaveformDisplay.tsx`, `src/components/BitInspector.tsx`)
   - Canvas waveform: render amplitude vs time for full encoded audio duration; horizontal axis = time, vertical axis = amplitude
   - Canvas drag selection: click-and-drag to set start/end sample range; display bit values and tone labels (0 = 1200 Hz, 1 = 2400 Hz) for each bit whose time range falls within the selection
   - Keyboard numeric region selector: pair of labeled `<input type="number">` for start and end positions; produces identical bit-inspection output to canvas drag for the same positions

@@ -156,6 +156,14 @@ input[type='number'] {
   background: #111111;
 }
 
+.tg-waveform-detail {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #111111;
+  margin-top: 0.5rem;
+}
+
 .tg-bits-table {
   border-collapse: collapse;
   width: 100%;
