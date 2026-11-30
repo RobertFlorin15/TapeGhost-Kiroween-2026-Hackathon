@@ -1,16 +1,35 @@
 /*
- * TapeGhost — accessibility baseline stylesheet.
+ * TapeGhost — visual theme and accessibility baseline.
  *
- * Intentionally minimal and non-decorative. Its only job is to satisfy the
- * accessibility requirements that the React components' structure alone cannot
- * guarantee:
+ * A dark "retro cassette deck" theme. Accessibility rules it must keep:
  *   - Req 12.2 : a visible focus indicator (>= 2 CSS px, >= 3:1 contrast).
  *   - Req 12.7 : usable at a 360 px viewport with no horizontal scroll.
  *   - Req 12.9 / 11.5 : prefers-reduced-motion suppresses all motion.
- *   - Color is never the sole signal (the components already pair color with
- *     the text labels "✓ Decoded successfully" / "✗ Decode failed" and a
- *     role="alert" warning; the rules below only reinforce legible contrast).
+ *   - Color is never the sole signal: components pair color with text labels
+ *     ("✓ Decoded successfully", "✗ Decode failed", bit values 0 / 1).
+ *
+ * Contrast notes (computed against --tg-panel #1e1a2b unless stated):
+ *   --tg-text  #efeaf7 ≈ 14.9:1   --tg-muted #b9b0cc ≈ 8.4:1
+ *   --tg-amber #ffb84d ≈ 10.0:1   --tg-green #7ee2a0 ≈ 11.0:1
+ *   --tg-red   #ff8f85 ≈  7.3:1   --tg-focus #ffd21e ≈ 12:1 (on --tg-bg)
+ *   Primary button text #1a1206 on #ffb84d ≈ 11:1.
  */
+
+:root {
+  --tg-bg: #13101c;
+  --tg-panel: #1e1a2b;
+  --tg-panel-2: #272238;
+  --tg-border: #3d3554;
+  --tg-text: #efeaf7;
+  --tg-muted: #b9b0cc;
+  --tg-amber: #ffb84d;
+  --tg-amber-dark: #1a1206;
+  --tg-green: #7ee2a0;
+  --tg-red: #ff8f85;
+  --tg-focus: #ffd21e;
+  --tg-radius: 12px;
+  color-scheme: dark;
+}
 
 /* Predictable box model everywhere so widths never overflow at 360 px. */
 *,
@@ -28,37 +47,192 @@ html {
     Roboto,
     sans-serif;
   line-height: 1.5;
-  color: #1a1a1a;
-  background: #ffffff;
+  color: var(--tg-text);
+  background: var(--tg-bg);
 }
 
 body {
   margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(1200px 500px at 50% -200px, #2a1f44 0%, transparent 70%),
+    var(--tg-bg);
+}
+
+h1,
+h2 {
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--tg-amber);
+}
+
+a {
+  color: var(--tg-amber);
+}
+
+code,
+pre,
+output,
+.tg-mono {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 }
 
 /* --- Layout: centered column that collapses cleanly to 360 px. --- */
 .tg-app {
-  max-width: 720px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 1rem;
-  box-sizing: border-box;
+  padding: 1.25rem 1rem 2rem;
+}
+
+.tg-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 2rem;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.tg-header-text {
+  flex: 1 1 280px;
+  min-width: 0;
+}
+
+.tg-header h1 {
+  margin: 0;
+  font-size: clamp(2.2rem, 7vw, 3.4rem);
+  letter-spacing: 0.02em;
+  color: var(--tg-text);
+  text-shadow: 0 0 18px rgba(255, 184, 77, 0.35);
+}
+
+.tg-tagline {
+  margin: 0.25rem 0 0.75rem;
+  font-size: 1.15rem;
+  color: var(--tg-amber);
+  font-weight: 600;
+}
+
+.tg-intro {
+  margin: 0;
+  color: var(--tg-muted);
+  max-width: 52ch;
+}
+
+/* "How it works" strip. Wraps onto several lines on narrow screens. */
+.tg-steps {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+}
+
+.tg-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+  background: var(--tg-panel);
+  border: 1px solid var(--tg-border);
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--tg-text);
+}
+
+.tg-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  background: var(--tg-amber);
+  color: var(--tg-amber-dark);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+/* Encode and Decode side by side on wide screens, stacked otherwise. */
+.tg-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+@media (min-width: 860px) {
+  .tg-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .tg-grid > .tg-panel {
+    margin: 0;
+  }
 }
 
 .tg-panel {
-  margin: 0 0 1.5rem;
+  margin: 0 0 1.25rem;
+  padding: 1.25rem;
+  background: var(--tg-panel);
+  border: 1px solid var(--tg-border);
+  border-radius: var(--tg-radius);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  min-width: 0;
 }
 
 .tg-field {
-  margin: 0 0 0.75rem;
+  margin: 0 0 1rem;
+  min-width: 0;
 }
 
 .tg-field label {
   display: block;
   font-weight: 600;
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.35rem;
+  color: var(--tg-text);
 }
 
-/* Inputs must never be wider than their container at 360 px. */
+/* Payload size + duration read-outs, shown like a deck display. */
+.tg-meta {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.tg-meta .tg-field {
+  margin: 0;
+  padding: 0.6rem 0.75rem;
+  background: #0d0b14;
+  border: 1px solid var(--tg-border);
+  border-radius: 8px;
+}
+
+.tg-meta label {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tg-muted);
+  margin-bottom: 0.15rem;
+}
+
+.tg-meta output {
+  font-size: 1.1rem;
+  color: var(--tg-green);
+}
+
+/* Bit inspector Start / End inputs side by side. */
+.tg-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0 1rem;
+}
+
+/* --- Form controls --- */
 input,
 textarea,
 select,
@@ -71,59 +245,130 @@ textarea,
 input[type='text'],
 input[type='number'] {
   width: 100%;
+  padding: 0.6rem 0.7rem;
+  font: inherit;
+  color: var(--tg-text);
+  background: #0d0b14;
+  border: 1px solid var(--tg-border);
+  border-radius: 8px;
 }
 
+textarea {
+  resize: vertical;
+  min-height: 6rem;
+}
+
+input[type='file'] {
+  width: 100%;
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--tg-muted);
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.45rem 0.9rem;
+  font: inherit;
+  color: var(--tg-text);
+  background: var(--tg-panel-2);
+  border: 1px solid var(--tg-border);
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* --- Buttons (and links styled as buttons) --- */
 .tg-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.6rem;
   margin-top: 0.5rem;
+}
+
+.tg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.6rem;
+  padding: 0.5rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--tg-text);
+  text-decoration: none;
+  background: var(--tg-panel-2);
+  border: 1px solid var(--tg-border);
+  border-radius: 8px;
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    transform 120ms ease;
+}
+
+.tg-btn:hover:not(:disabled) {
+  background: #332c48;
+}
+
+.tg-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.tg-btn-primary {
+  color: var(--tg-amber-dark);
+  background: var(--tg-amber);
+  border-color: var(--tg-amber);
+}
+
+.tg-btn-primary:hover:not(:disabled) {
+  background: #ffc76e;
+}
+
+/* Disabled: dimmed but the label stays readable (≈ 4.6:1). */
+.tg-btn:disabled {
+  cursor: not-allowed;
+  color: #8f879f;
+  background: #221e2f;
+  border-color: #332d45;
 }
 
 /* --- Focus indicator (Req 12.2, WCAG SC 1.4.11 non-text contrast). ---
  *
- * #1a5fb4 on #ffffff has a contrast ratio of ~5.9:1, comfortably above the
- * 3:1 non-text-contrast floor, and remains clearly visible against the light
- * panels. A :focus-visible rule covers normal keyboard tabbing; the plain
- * :focus fallback guarantees the same 2 px outline on programmatic focus (and
- * on browsers that do not support :focus-visible), so the automated check is
- * deterministic.
+ * Bright yellow #ffd21e against the dark page/panel is ≈ 12:1, far above the
+ * 3:1 floor. The 2 px offset puts the ring on the panel background, so it
+ * stays visible around the amber primary button too. A plain :focus rule backs
+ * up :focus-visible so programmatic focus also shows the ring.
  */
 .tg-focusable:focus,
 .tg-focusable:focus-visible {
-  outline: 2px solid #1a5fb4;
+  outline: 3px solid var(--tg-focus);
   outline-offset: 2px;
 }
 
-/*
- * The waveform canvas draws on a near-black (#111) background, where a dark
- * blue outline would be hard to see. Give it a high-contrast amber outline
- * instead: #ffd21e on #111 is ~12:1, far above 3:1.
- */
 .tg-waveform-canvas:focus,
 .tg-waveform-canvas:focus-visible {
-  outline: 2px solid #ffd21e;
+  outline: 3px solid var(--tg-focus);
   outline-offset: 2px;
 }
 
-/* --- Status styling: color PLUS the text label the components already render. --- */
-
-/* Warnings / errors — #b3261e on white is ~5.9:1 (well above 4.5:1 for text). */
+/* --- Status styling: color PLUS the text label the components render. --- */
 .tg-warning,
 .tg-outcome-error {
-  color: #b3261e;
+  color: var(--tg-red);
 }
 
-/* Success — #1b5e20 on white is ~7.4:1. */
 .tg-outcome-success {
-  color: #1b5e20;
+  color: var(--tg-green);
 }
 
 .tg-outcome {
   margin-top: 1rem;
-  padding: 0.75rem;
+  padding: 0.9rem 1rem;
   border: 1px solid currentColor;
-  border-radius: 4px;
+  border-left-width: 6px;
+  border-radius: 8px;
+  background: #15121f;
+}
+
+.tg-outcome p {
+  margin: 0.25rem 0;
 }
 
 .tg-outcome-label {
@@ -131,17 +376,27 @@ input[type='number'] {
   margin: 0 0 0.5rem;
 }
 
+.tg-outcome .tg-field label {
+  color: var(--tg-muted);
+}
+
 .tg-decoded-text {
+  margin: 0;
   white-space: pre-wrap;
   word-break: break-word;
   max-width: 100%;
   overflow-x: auto;
-  background: #f4f4f4;
-  padding: 0.5rem;
+  color: var(--tg-text);
+  background: #0d0b14;
+  border: 1px solid var(--tg-border);
+  border-radius: 6px;
+  padding: 0.6rem 0.75rem;
 }
 
 .tg-progress {
   width: 100%;
+  height: 0.9rem;
+  accent-color: var(--tg-amber);
 }
 
 /* --- Waveform: scale down with the viewport, never force horizontal scroll. --- */
@@ -149,19 +404,40 @@ input[type='number'] {
   max-width: 100%;
 }
 
-.tg-waveform-canvas {
+.tg-waveform-canvas,
+.tg-waveform-detail {
   display: block;
+  width: 100%;
   max-width: 100%;
   height: auto;
   background: #111111;
+  border: 1px solid var(--tg-border);
+  border-radius: 8px;
+}
+
+.tg-waveform-canvas {
+  cursor: crosshair;
 }
 
 .tg-waveform-detail {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  background: #111111;
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.tg-waveform-alt,
+.tg-waveform-hint,
+.tg-waveform-empty,
+.tg-bits-prompt,
+.tg-bits-summary {
+  color: var(--tg-muted);
+  font-size: 0.9rem;
+}
+
+/* --- Bit inspector table --- */
+.tg-bits-scroll {
+  max-height: 22rem;
+  overflow: auto;
+  border: 1px solid var(--tg-border);
+  border-radius: 8px;
 }
 
 .tg-bits-table {
@@ -171,9 +447,142 @@ input[type='number'] {
 
 .tg-bits-table th,
 .tg-bits-table td {
-  border: 1px solid #cccccc;
-  padding: 0.25rem 0.5rem;
+  border-bottom: 1px solid var(--tg-border);
+  padding: 0.35rem 0.75rem;
   text-align: left;
+}
+
+.tg-bits-table th {
+  position: sticky;
+  top: 0;
+  background: var(--tg-panel-2);
+  color: var(--tg-muted);
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.tg-bits-table td {
+  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+}
+
+/* Bit value chip: the digit itself is the signal; color only reinforces it. */
+.tg-bit {
+  display: inline-block;
+  min-width: 1.6rem;
+  padding: 0 0.4rem;
+  text-align: center;
+  font-weight: 700;
+  border-radius: 4px;
+}
+
+.tg-bit-0 {
+  color: #cfe0ff;
+  background: #23304d;
+}
+
+.tg-bit-1 {
+  color: var(--tg-amber-dark);
+  background: var(--tg-amber);
+}
+
+/* --- Header cassette illustration (decorative, aria-hidden). --- */
+.tg-cassette {
+  flex: 0 1 280px;
+  width: 280px;
+  max-width: 100%;
+  height: auto;
+}
+
+.tg-cassette-shell {
+  fill: #2b2540;
+  stroke: #4a4166;
+  stroke-width: 3;
+}
+
+.tg-cassette-label {
+  fill: #f3e6c8;
+}
+
+.tg-cassette-title {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  fill: #3a2a10;
+}
+
+.tg-cassette-window {
+  fill: #0d0b14;
+  stroke: #4a4166;
+  stroke-width: 2;
+}
+
+.tg-cassette-tape {
+  stroke: #6b4b2a;
+  stroke-width: 3;
+}
+
+.tg-cassette-base {
+  fill: #241f36;
+  stroke: #4a4166;
+  stroke-width: 2;
+}
+
+.tg-cassette-hole {
+  fill: #0d0b14;
+}
+
+.tg-reel-ring {
+  fill: #6b4b2a;
+  stroke: #8a6538;
+  stroke-width: 2;
+}
+
+.tg-reel-hub {
+  fill: #efeaf7;
+}
+
+.tg-reel-spoke {
+  fill: #efeaf7;
+}
+
+.tg-cassette-ghost {
+  fill: #efeaf7;
+  stroke: #13101c;
+  stroke-width: 1.5;
+}
+
+.tg-cassette-eye {
+  fill: #13101c;
+}
+
+/* Reels spin only while audio plays. Disabled by the reduced-motion rule. */
+.tg-reel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.tg-cassette--playing .tg-reel {
+  animation: tg-spin 1.6s linear infinite;
+}
+
+@keyframes tg-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Footer --- */
+.tg-footer {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--tg-border);
+  color: var(--tg-muted);
+  font-size: 0.85rem;
+}
+
+.tg-footer p {
+  margin: 0.25rem 0;
 }
 
 /* --- Reduced motion (Req 12.9 / Req 11.5). ---

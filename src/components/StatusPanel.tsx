@@ -2,8 +2,8 @@
  * StatusPanel — the decoding panel (presentational).
  *
  * All state is owned by App; this component renders controlled inputs and
- * forwards user intent through callbacks. Structure and accessibility only —
- * decorative styling is deferred (Req 10, Req 8.6/8.7, Req 12).
+ * forwards user intent through callbacks. Visual styling lives in index.css
+ * (Req 10, Req 8.6/8.7, Req 12).
  *
  * Accessibility notes:
  *  - Success region uses role="status" + aria-live="polite".
@@ -87,7 +87,7 @@ export default function StatusPanel({
       <div className="tg-actions">
         <button
           type="button"
-          className="tg-focusable"
+          className="tg-btn tg-focusable"
           onClick={onPlayToggle}
           disabled={!canPlayImported}
           aria-pressed={isPlayingImported}
@@ -95,7 +95,7 @@ export default function StatusPanel({
           {isPlayingImported ? 'Stop imported WAV' : 'Play imported WAV'}
         </button>
 
-        <button type="button" className="tg-focusable" onClick={onClear}>
+        <button type="button" className="tg-btn tg-focusable" onClick={onClear}>
           Clear
         </button>
       </div>
@@ -116,7 +116,7 @@ export default function StatusPanel({
               Recovered a binary file.{' '}
               {success.downloadUrl !== null && (
                 <a
-                  className="tg-focusable"
+                  className="tg-btn tg-focusable"
                   href={success.downloadUrl}
                   download={success.downloadName}
                 >

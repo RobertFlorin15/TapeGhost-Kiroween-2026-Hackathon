@@ -59,44 +59,46 @@ export default function BitInspector({
     <section aria-labelledby="bits-heading" className="tg-panel">
       <h2 id="bits-heading">Bit inspector</h2>
 
-      <div className="tg-field">
-        <label htmlFor="bit-start">Start bit</label>
-        <input
-          id="bit-start"
-          className="tg-focusable"
-          type="number"
-          min={0}
-          max={maxBit}
-          value={startBit < 0 ? '' : startBit}
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v === '') {
-              onStartBitChange(0);
-              return;
-            }
-            onStartBitChange(clamp(Number(v)));
-          }}
-        />
-      </div>
+      <div className="tg-range">
+        <div className="tg-field">
+          <label htmlFor="bit-start">Start bit</label>
+          <input
+            id="bit-start"
+            className="tg-focusable"
+            type="number"
+            min={0}
+            max={maxBit}
+            value={startBit < 0 ? '' : startBit}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === '') {
+                onStartBitChange(0);
+                return;
+              }
+              onStartBitChange(clamp(Number(v)));
+            }}
+          />
+        </div>
 
-      <div className="tg-field">
-        <label htmlFor="bit-end">End bit</label>
-        <input
-          id="bit-end"
-          className="tg-focusable"
-          type="number"
-          min={0}
-          max={maxBit}
-          value={endBit < 0 ? '' : endBit}
-          onChange={(e) => {
-            const v = e.target.value;
-            if (v === '') {
-              onEndBitChange(-1);
-              return;
-            }
-            onEndBitChange(clamp(Number(v)));
-          }}
-        />
+        <div className="tg-field">
+          <label htmlFor="bit-end">End bit</label>
+          <input
+            id="bit-end"
+            className="tg-focusable"
+            type="number"
+            min={0}
+            max={maxBit}
+            value={endBit < 0 ? '' : endBit}
+            onChange={(e) => {
+              const v = e.target.value;
+              if (v === '') {
+                onEndBitChange(-1);
+                return;
+              }
+              onEndBitChange(clamp(Number(v)));
+            }}
+          />
+        </div>
       </div>
 
       {hasSelection ? (
@@ -104,29 +106,39 @@ export default function BitInspector({
           <p className="tg-bits-summary" aria-live="polite">
             Showing bits {startBit}–{endBit} of {bits.length}.
           </p>
-          <table className="tg-bits-table">
-            <thead>
-              <tr>
-                <th scope="col">Bit index</th>
-                <th scope="col">Value</th>
-                <th scope="col">Tone</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.index}>
-                  <td>{r.index}</td>
-                  <td>{r.value}</td>
-                  <td>{toneLabel(r.value)}</td>
+          {/* Scrollable region: focusable so keyboard users can scroll long tables. */}
+          <div
+            className="tg-bits-scroll tg-focusable"
+            role="region"
+            aria-label="Selected bits table"
+            tabIndex={0}
+          >
+            <table className="tg-bits-table">
+              <thead>
+                <tr>
+                  <th scope="col">Bit index</th>
+                  <th scope="col">Value</th>
+                  <th scope="col">Tone</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.index}>
+                    <td>{r.index}</td>
+                    <td>
+                      <span className={`tg-bit tg-bit-${r.value}`}>{r.value}</span>
+                    </td>
+                    <td>{toneLabel(r.value)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </>
       ) : (
         <p className="tg-bits-prompt">
-          Select a waveform region (drag on the waveform or set the start and
-          end bits above) to inspect individual bits.
+          Select a waveform region (drag on the waveform or set the start and end bits above) to
+          inspect individual bits.
         </p>
       )}
     </section>

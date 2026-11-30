@@ -2,8 +2,8 @@
  * CassetteControls — the encoding panel (presentational).
  *
  * All state is owned by App; this component renders controlled inputs and
- * forwards user intent through callbacks. Structure and accessibility only —
- * decorative styling is deferred (Req 9, Req 12).
+ * forwards user intent through callbacks. Visual styling lives in index.css
+ * (Req 9, Req 12).
  */
 
 export interface CassetteControlsProps {
@@ -64,18 +64,20 @@ export default function CassetteControls({
         />
       </div>
 
-      <div className="tg-field">
-        <label htmlFor="byte-count">Payload size</label>
-        <output id="byte-count" aria-live="polite">
-          {byteCount.toLocaleString()} / 1024 bytes
-        </output>
-      </div>
+      <div className="tg-meta">
+        <div className="tg-field">
+          <label htmlFor="byte-count">Payload size</label>
+          <output id="byte-count" aria-live="polite">
+            {byteCount.toLocaleString()} / 1024 bytes
+          </output>
+        </div>
 
-      <div className="tg-field">
-        <label htmlFor="duration-estimate">Estimated audio duration</label>
-        <output id="duration-estimate" aria-live="polite">
-          {durationSeconds.toFixed(1)} s
-        </output>
+        <div className="tg-field">
+          <label htmlFor="duration-estimate">Estimated audio duration</label>
+          <output id="duration-estimate" aria-live="polite">
+            {durationSeconds.toFixed(1)} s
+          </output>
+        </div>
       </div>
 
       {overLimit && (
@@ -88,7 +90,7 @@ export default function CassetteControls({
       <div className="tg-actions">
         <button
           type="button"
-          className="tg-focusable"
+          className="tg-btn tg-btn-primary tg-focusable"
           onClick={onEncode}
           disabled={!canEncode || busy}
         >
@@ -97,7 +99,7 @@ export default function CassetteControls({
 
         <button
           type="button"
-          className="tg-focusable"
+          className="tg-btn tg-focusable"
           onClick={onPlayToggle}
           disabled={!canPlay}
           aria-pressed={isPlaying}
@@ -106,7 +108,7 @@ export default function CassetteControls({
         </button>
 
         {downloadUrl !== null && (
-          <a className="tg-focusable" href={downloadUrl} download={downloadName}>
+          <a className="tg-btn tg-focusable" href={downloadUrl} download={downloadName}>
             Download WAV
           </a>
         )}

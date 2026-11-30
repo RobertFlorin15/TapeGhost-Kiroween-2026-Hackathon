@@ -3,6 +3,7 @@ import CassetteControls from './components/CassetteControls';
 import StatusPanel from './components/StatusPanel';
 import WaveformDisplay from './components/WaveformDisplay';
 import BitInspector from './components/BitInspector';
+import CassetteArt from './components/CassetteArt';
 import { useCodecWorker, type EncodeOutcome } from './workers/useCodecWorker';
 import { createPlaybackController, type PlaybackController } from './audio/playback';
 import {
@@ -225,9 +226,7 @@ export default function App() {
     if (!msg.ok) {
       // On failure never surface any partial payload.
       const message =
-        msg.error !== undefined
-          ? formatError(msg.error)
-          : 'Decode failed: unknown error';
+        msg.error !== undefined ? formatError(msg.error) : 'Decode failed: unknown error';
       setDecodeOutcome({ kind: 'error', message });
       return;
     }
@@ -368,51 +367,92 @@ export default function App() {
 
   // Canvas drag → bit region. Produces the identical output path as the
   // numeric Start/End inputs in the bit inspector (Req 11.6).
-  const onWaveformRegionChange = useCallback(
-    (startBit: number, endBit: number): void => {
-      setSelStartBit(startBit);
-      setSelEndBit(endBit);
-    },
-    [],
-  );
+  const onWaveformRegionChange = useCallback((startBit: number, endBit: number): void => {
+    setSelStartBit(startBit);
+    setSelEndBit(endBit);
+  }, []);
 
   const totalBits = displayBits?.length ?? 0;
 
   return (
     <main className="tg-app">
-      <header>
-        <h1>TapeGhost</h1>
-        <p>Bring forgotten data back to life.</p>
+      <header className="tg-header">
+        <CassetteArt playing={isPlaying || isPlayingImported} />
+        <div className="tg-header-text">
+          <h1>TapeGhost</h1>
+          <p className="tg-tagline">Bring forgotten data back to life.</p>
+          <p className="tg-intro">
+            Turn text or a small file into 1970s-style cassette sound, save it as a WAV, then load
+            the WAV to get your data back, checked with a CRC.
+          </p>
+        </div>
       </header>
 
-      <CassetteControls
-        text={text}
-        onTextChange={setText}
-        onFileChange={setFile}
-        byteCount={byteCount}
-        durationSeconds={durationSeconds}
-        overLimit={overLimit}
-        canEncode={canEncode}
-        onEncode={onEncode}
-        downloadUrl={downloadUrl}
-        downloadName={downloadName}
-        canPlay={canPlay}
-        isPlaying={isPlaying}
-        onPlayToggle={onPlayToggle}
-        busy={worker.busy}
-      />
+      {/* How it works — plain text steps, so the pipeline is understandable
+          without hearing the audio or seeing the waveform. */}
+      <ol className="tg-steps" aria-label="How TapeGhost works">
+        <li>
+          <span className="tg-step-num" aria-hidden="true">
+            1
+          </span>{' '}
+          Type text or pick a file
+        </li>
+        <li>
+          <span className="tg-step-num" aria-hidden="true">
+            2
+          </span>{' '}
+          Encode it to sound
+        </li>
+        <li>
+          <span className="tg-step-num" aria-hidden="true">
+            3
+          </span>{' '}
+          Play or download the WAV
+        </li>
+        <li>
+          <span className="tg-step-num" aria-hidden="true">
+            4
+          </span>{' '}
+          Import the WAV to decode
+        </li>
+        <li>
+          <span className="tg-step-num" aria-hidden="true">
+            5
+          </span>{' '}
+          Get the bytes back, CRC checked
+        </li>
+      </ol>
 
-      <StatusPanel
-        onImport={onImport}
-        importError={importError}
-        decoding={decoding}
-        progressPercent={decoding ? (worker.progress?.percent ?? null) : null}
-        outcome={decodeOutcome}
-        canPlayImported={canPlayImported && importedFile !== null}
-        isPlayingImported={isPlayingImported}
-        onPlayToggle={onImportPlayToggle}
-        onClear={onClearDecode}
-      />
+      <div className="tg-grid">
+        <CassetteControls
+          text={text}
+          onTextChange={setText}
+          onFileChange={setFile}
+          byteCount={byteCount}
+          durationSeconds={durationSeconds}
+          overLimit={overLimit}
+          canEncode={canEncode}
+          onEncode={onEncode}
+          downloadUrl={downloadUrl}
+          downloadName={downloadName}
+          canPlay={canPlay}
+          isPlaying={isPlaying}
+          onPlayToggle={onPlayToggle}
+          busy={worker.busy}
+        />
+
+        <StatusPanel
+          onImport={onImport}
+          importError={importError}
+          decoding={decoding}
+          progressPercent={decoding ? (worker.progress?.percent ?? null) : null}
+          outcome={decodeOutcome}
+          canPlayImported={canPlayImported && importedFile !== null}
+          isPlayingImported={isPlayingImported}
+          onPlayToggle={onImportPlayToggle}
+          onClear={onClearDecode}
+        />
+      </div>
 
       {/* Waveform — Task 21.
           Static canvas render (no animation) honors prefers-reduced-motion by
@@ -436,6 +476,17 @@ export default function App() {
         onStartBitChange={setSelStartBit}
         onEndBitChange={setSelEndBit}
       />
+
+      <footer className="tg-footer">
+        <p>
+          KCS-derived FSK: 300 baud, 1200 Hz = 0, 2400 Hz = 1, 8N2 framing, CRC-32 check. Runs fully
+          in your browser; nothing is uploaded.
+        </p>
+        <p>
+          Made for clean WAV files from this app. It is not built for real cassette tapes or other
+          tape formats.
+        </p>
+      </footer>
     </main>
   );
 }
